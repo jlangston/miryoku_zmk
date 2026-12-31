@@ -327,6 +327,8 @@ jobs:
           cd "${GITHUB_WORKSPACE}/zmk/app"
           case "${{ matrix.shield }}" in
             *toucan* )
+              # zmkfirmware/zmk#3204, not in v0.3: release trackpad touch and buttons when the right half disconnects
+              git -C "${GITHUB_WORKSPACE}/zmk" apply "${GITHUB_WORKSPACE}/miryoku_zmk/.github/workflows/patches/toucan-zmk-release-input-on-disconnect.patch"
               perl -0pi -e 's/(config BT_DEVICE_APPEARANCE\s+default )961/${1}960/' Kconfig
               appearance_files="$(grep -RIl 'BT_DATA_GAP_APPEARANCE' src boards include 2>/dev/null || true)"
               if [ -n "$appearance_files" ]
