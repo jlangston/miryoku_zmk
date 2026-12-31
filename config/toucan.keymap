@@ -5,9 +5,30 @@
 #include "../miryoku/mapping/42/corne.h"
 #include "../miryoku/miryoku.dtsi"
 
+/ {
+    input_processors {
+        // Trackpad taps and press-and-hold, sent through &mkp. This stops the
+        // event before it reaches zip_temp_layer: the driver reports a tap just
+        // after the lift, which would otherwise turn MOUSE back on.
+        trackpad_button_processor: trackpad_button_processor {
+            compatible = "zmk,input-processor-behaviors";
+            #input-processor-cells = <0>;
+            codes = <INPUT_BTN_0 INPUT_BTN_1>;
+            bindings = <&mkp MB1>, <&mkp MB2>;
+        };
+    };
+};
+
 // NAV layer = 4, MOUSE layer = 5 in Miryoku
 &trackpad_listener {
     status = "okay";
+    // Shield default chain, plus trackpad_button_processor and zip_temp_layer.
+    // zip_temp_layer is a watchdog: it turns MOUSE off after 2000 ms without
+    // trackpad events, in case the lift is lost on its way from the right half.
+    // It must come before is_touching_processor, which stops the touch event.
+    input-processors = <&zip_xy_scaler 100 100>, <&zip_scroll_scaler 1 20>, <&zip_zoom_mapper>,
+        <&trackpad_button_processor>, <&zip_temp_layer 5 2000>,
+        <&is_touching_processor>, <&swipe_button_mapper>;
     scroller {
         layers = <4>;
     };
